@@ -2,7 +2,7 @@ package com.infinite.sudoku;
 
 import java.util.Random;
 
-/** Seeded Sudoku generator: full grid by randomized backtracking, then clue removal keeping a unique solution. */
+/** Sudoku generator (deterministic for a given seed; the app passes a random seed per puzzle): full grid by randomized backtracking, then clue removal keeping a unique solution. */
 public final class SudokuGen {
 
     /** @return {puzzle, solution} */
