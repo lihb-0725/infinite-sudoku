@@ -10,7 +10,7 @@ A lightweight, offline Android Sudoku game (~60 KB, no permissions, Android 5.0+
 - Like button ❤
 
 ## Install
-Download `InfiniteSudoku.apk` from [Releases](../../releases), open it on your phone and allow installing from unknown sources.
+Download [`apk/InfiniteSudoku-v1.1.apk`](apk/InfiniteSudoku-v1.1.apk) (click **Download raw file**), open it on your phone and allow installing from unknown sources.
 
 ## Build
 No Gradle needed. On Ubuntu/Debian:
