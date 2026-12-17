@@ -356,7 +356,9 @@ public class MainActivity extends Activity implements BoardView.Listener {
         final int d = diff, lv = level;
         new Thread(new Runnable() {
             public void run() {
-                long seed = 0x5DEECE66DL * (d + 1) + lv * 1000003L + d * 7919L;
+                // Fresh random seed every time, so each player (and each replay) gets a different board.
+                // Difficulty still comes from clues(d, lv), so later levels stay harder.
+                long seed = new java.security.SecureRandom().nextLong();
                 final int[][] r = SudokuGen.generate(seed, clues(d, lv), d < 2, d == 2 ? 8 : 3);
                 runOnUiThread(new Runnable() {
                     public void run() {

@@ -3,3 +3,4 @@ gen/
 obj/
 *.keystore
 *.jks
+__pycache__/

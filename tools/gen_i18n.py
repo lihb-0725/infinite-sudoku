@@ -48,6 +48,7 @@ public final class I18n {
             return "zh";
         }
         if ("in".equals(lang)) lang = "id";
+        if ("no".equals(lang) || "nn".equals(lang)) lang = "nb";
         return indexOf(lang) >= 0 ? lang : "en";
     }
 }
@@ -55,7 +56,7 @@ public final class I18n {
 open(os.path.join(root, "src/com/infinite/sudoku/I18n.java"), "w").write(java)
 # launcher labels
 def xml(s): return s.replace('&','&amp;').replace('<','&lt;').replace("'", "\\'")
-qual = {"en": [""], "zh": ["zh"], "zh-Hant": ["zh-rTW", "zh-rHK"], "id": ["in", "id"]}
+qual = {"en": [""], "zh": ["zh"], "zh-Hant": ["zh-rTW", "zh-rHK"], "id": ["in", "id"], "nb": ["nb", "no"]}
 for code, _, vals in LANGS:
     for q in qual.get(code, [code]):
         d = os.path.join(root, "res", "values" + ("-" + q if q else ""))
