@@ -6,11 +6,12 @@ A lightweight, offline Android Sudoku game (~60 KB, no permissions, Android 5.0+
 - Every puzzle is generated on-device and has a **unique solution**.
 - **Rank system** — Easy +1, Medium +2, Hard +3 points; ranks go from Rookie to Legend, then Legend Lv.1, Lv.2… forever.
 - ★ ratings, best times, notes (pencil marks), undo, erase, hints, mistake highlighting, auto-save.
-- **Languages:** 中文 / English / Polski (switch in the menu).
+- **16 languages** (switch with 🌐 in the menu; defaults to your phone's language): 简体中文, 繁體中文, English, Español, Français, Deutsch, Italiano, Português, Polski, Русский, Українська, Türkçe, 日本語, 한국어, Tiếng Việt, Bahasa Indonesia.
+  Translations live in `tools/translations.py`; run `python3 tools/gen_i18n.py` after editing.
 - Like button ❤
 
 ## Install
-Download [`apk/InfiniteSudoku-v1.1.apk`](apk/InfiniteSudoku-v1.1.apk) (click **Download raw file**), open it on your phone and allow installing from unknown sources.
+Download [`apk/InfiniteSudoku-v1.2.apk`](apk/InfiniteSudoku-v1.2.apk) (click **Download raw file**), open it on your phone and allow installing from unknown sources.
 
 ## Build
 No Gradle needed. On Ubuntu/Debian:

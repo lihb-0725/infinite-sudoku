@@ -61,7 +61,13 @@ public class MainActivity extends Activity implements BoardView.Listener {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         sp = getSharedPreferences("sudoku", MODE_PRIVATE);
-        I18n.lang = sp.getInt("lang", I18n.systemDefault());
+        String code = sp.getString("lang_code", null);
+        if (code == null && sp.contains("lang")) {            // migrate v1.1 index (0 zh, 1 en, 2 pl)
+            int old = sp.getInt("lang", 1);
+            code = old == 0 ? "zh" : old == 2 ? "pl" : "en";
+        }
+        if (code == null || I18n.indexOf(code) < 0) code = I18n.systemDefault();
+        I18n.lang = I18n.indexOf(code);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
@@ -118,7 +124,8 @@ public class MainActivity extends Activity implements BoardView.Listener {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = tv(t("app"), 30, INK, true);
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView langBtn = tv("🌐 " + I18n.LANG_NAMES[I18n.lang], 14, PRIMARY, true);
+        String lc = I18n.CODES[I18n.lang];
+        TextView langBtn = tv("🌐 " + ("zh".equals(lc) ? "中" : "zh-Hant".equals(lc) ? "繁" : lc.toUpperCase()), 14, PRIMARY, true);
         langBtn.setPadding(dp(12), dp(8), dp(12), dp(8));
         langBtn.setBackground(bg(0xFFE0E7FF, 20));
         langBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { chooseLanguage(); } });
@@ -285,12 +292,14 @@ public class MainActivity extends Activity implements BoardView.Listener {
 
         LinearLayout tools = new LinearLayout(this);
         tools.setPadding(0, dp(14), 0, dp(10));
-        String[] names = {t("undo"), t("erase"), t("notes"), t("hint")};
+        String[] names = {"↶\n" + t("undo"), "⌫\n" + t("erase"), "✎\n" + t("notes"), "💡\n" + t("hint")};
         for (int i = 0; i < 4; i++) {
             final int k = i;
-            TextView t = tv(names[i], 14, INK, true);
+            TextView t = tv(names[i], 13, INK, true);
+            t.setMaxLines(2);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(12), 0, dp(12));
+            t.setPadding(0, dp(8), 0, dp(8));
             t.setBackground(bg(0xFFFFFFFF, 12));
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { onTool(k); } });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -380,7 +389,7 @@ public class MainActivity extends Activity implements BoardView.Listener {
         }
         notesBtn.setBackground(bg(notesMode ? PRIMARY : 0xFFFFFFFF, 12));
         notesBtn.setTextColor(notesMode ? 0xFFFFFFFF : INK);
-        notesBtn.setText(notesMode ? t("notesOn") : t("notes"));
+        notesBtn.setText((notesMode ? "✎ ON\n" : "✎\n") + t("notes"));
         board.invalidate();
         updateInfo();
     }
@@ -498,7 +507,7 @@ public class MainActivity extends Activity implements BoardView.Listener {
                 .setSingleChoiceItems(I18n.LANG_NAMES, I18n.lang, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
                         I18n.lang = which;
-                        sp.edit().putInt("lang", which).apply();
+                        sp.edit().putString("lang_code", I18n.CODES[which]).remove("lang").apply();
                         d.dismiss();
                         buildGame();
                         showMenu();
