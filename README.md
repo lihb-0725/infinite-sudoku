@@ -11,6 +11,8 @@ A lightweight, offline Android Sudoku game (~60 KB, no permissions, Android 5.0+
 - Like button ❤
 
 ## Web version (iPhone, iPad, Android, computers)
+**Play: https://infinite-sudoku.li-haibin.workers.dev**
+
 Same game in the browser, nothing to install. Source is in `web/` (plain HTML/CSS/JS, no build step) and `server/` (Cloudflare Worker + D1 database).
 
 - Adapts to phones, tablets, landscape and desktop; keyboard: arrows, 1-9, N notes, H hint, U undo, Esc menu.
@@ -24,7 +26,7 @@ echo 'PIN_SECRET=local-dev-only' > .dev.vars
 npm run dev     # http://localhost:8787
 npm test
 ```
-To deploy: create a D1 database named `infinite-sudoku`, put its id in `wrangler.jsonc`, run `npx wrangler secret put PIN_SECRET` with a long random value, then `npm run deploy`. Never change `PIN_SECRET` afterwards: every PIN would stop working.
+To publish an update: `npm run deploy`. The live Worker already has its database and `PIN_SECRET`. Never change `PIN_SECRET`: every PIN would stop working.
 Web-only texts are in `tools/translations_web.py`.
 
 ## Install (Android app)
