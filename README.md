@@ -11,7 +11,9 @@ A lightweight Sudoku game for the browser and Android (5.0+, ~200 KB). Plays off
 - Like button ❤
 
 ## Web version (iPhone, iPad, Android, computers)
-**Play: https://infinite-sudoku.li-haibin.workers.dev**
+**Play: https://infinity-sudoku.pages.dev**
+
+That address is a Cloudflare Pages project (`pages/_worker.js`) that passes every request to the `infinite-sudoku` Worker. The Worker's own address, infinite-sudoku.li-haibin.workers.dev, must stay on: the Android app uses it.
 
 Same game in the browser, nothing to install. Source is in `web/` (plain HTML/CSS/JS, no build step) and `server/` (Cloudflare Worker + D1 database).
 
