@@ -11,7 +11,12 @@ const KEY = 'infinite-sudoku';
 // nick: logged-in account. owner: account the local progress belongs to (kept when a login expires).
 // rev: cloud version last seen. dirty: has unsaved progress. solves: results waiting for the leaderboard.
 let data = { ...fresh(), lang: null, nick: null, owner: null, rev: 0, dirty: false, solves: [] };
-try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* start fresh */ }
+// The Android app opens these same files and provides window.AndroidApp.
+const app = window.AndroidApp;
+try {
+  const saved = localStorage.getItem(KEY) || app?.oldProgress(); // progress from Android app 1.x
+  if (saved) data = { ...data, ...JSON.parse(saved) };
+} catch { /* start fresh */ }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* play without saving */ } }
 /** Call after changing progress: keeps it on this device now and in the cloud soon. */
 function changed() {
@@ -153,7 +158,7 @@ function showMenu() {
 
 function renderMenu() {
   const pts = data.points;
-  const ri = RANK_PTS.findLastIndex((p) => pts >= p);
+  const ri = RANK_PTS.filter((p) => pts >= p).length - 1;
   const top = ri === RANK_PTS.length - 1;
   const legend = Math.floor((pts - 400) / 200) + 1;
   const nextAt = top ? 400 + legend * 200 : RANK_PTS[ri + 1];
@@ -227,7 +232,7 @@ function startDifficulty(d) {
   const s = savedGame();
   enterGame();
   if (s && s.diff === d) {
-    load(structuredClone(s));
+    load(JSON.parse(JSON.stringify(s)));
   } else {
     newPuzzle(d);
   }
@@ -616,4 +621,4 @@ if (history.state?.game && savedGame()) startDifficulty(savedGame().diff); // pa
 else { try { if (history.state?.game) history.replaceState(null, ''); } catch { /* sandboxed page */ } renderMenu(); }
 sync();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* online only */ });
+if (!app && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* online only */ });

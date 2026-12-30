@@ -1,6 +1,6 @@
 # Infinite Sudoku · 无限数独 · Nieskończone Sudoku
 
-A lightweight, offline Android Sudoku game (~60 KB, no permissions, Android 5.0+).
+A lightweight Sudoku game for the browser and Android (5.0+, ~200 KB). Plays offline; one nickname keeps your progress on both.
 
 - **3 difficulties** — Easy / Medium / Hard, each with **endless levels**; clues shrink as you climb (Easy 44→38, Medium 35→30, Hard 29→24).
 - Every puzzle is generated on-device and has a **unique solution**. Boards are random: every player, and every replay, gets a different puzzle; difficulty still rises with the level.
@@ -30,9 +30,10 @@ To publish an update: `npm run deploy`. The live Worker already has its database
 Web-only texts are in `tools/translations_web.py`.
 
 ## Install (Android app)
-Download [`apk/InfiniteSudoku-v1.2.apk`](apk/InfiniteSudoku-v1.2.apk) (click **Download raw file**), open it on your phone and allow installing from unknown sources.
+Download the APK from [`apk/`](apk/) (click **Download raw file**), open it on your phone and allow installing from unknown sources.
 
 ## Build (Android app)
+The app is a small Java shell (`src/`) that shows the files in `web/` from inside the APK, so web changes reach the app when it is rebuilt.
 No Gradle needed. On Ubuntu/Debian:
 ```bash
 sudo apt install aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange openjdk-17-jdk
