@@ -1,0 +1,21 @@
+# Publishes the newest APK in apk/ to GitHub Releases when it reaches main.
+name: Release APK
+on:
+  push:
+    branches: [main]
+    paths: ['apk/**', '.github/workflows/release.yml', 'tools/publish_release.sh']
+permissions:
+  contents: write # only used to create the release
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash tools/publish_release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

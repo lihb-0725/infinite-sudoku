@@ -33,7 +33,7 @@ To publish an update: `npm run deploy`. The live Worker already has its database
 Web-only texts are in `tools/translations_web.py`.
 
 ## Install (Android app)
-Download the APK from [`apk/`](apk/) (click **Download raw file**), open it on your phone and allow installing from unknown sources.
+Download the APK from [Releases](https://github.com/lihb-0725/infinite-sudoku/releases/latest), open it on your phone and allow installing from unknown sources.
 
 ## Build (Android app)
 The app is a small Java shell (`src/`) that shows the files in `web/` from inside the APK, so web changes reach the app when it is rebuilt.
@@ -43,3 +43,5 @@ sudo apt install aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
 ./build.sh   # -> build/InfiniteSudoku.apk
 ```
 Set `KEYSTORE` / `KEYSTORE_PASS` to sign with your own key.
+
+To release a version, add `apk/InfiniteSudoku-v<version>.apk` and `apk/notes/v<version>.md` to `main`. GitHub Actions then publishes it to Releases.
