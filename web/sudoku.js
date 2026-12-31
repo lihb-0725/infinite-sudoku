@@ -44,19 +44,19 @@ export function generate(targetClues, symmetric, attempts) {
 }
 
 /**
- * Cells to fill in for the player after a correct move at `cell`: when a row, column or box through it has
- * one empty cell left and the rest is right, that cell, then whatever that completes in turn.
+ * Cells to fill in for the player: the last empty cell of every row, column or box whose other cells are
+ * right, then whatever that completes in turn. Starts next to `cell`, the player's move, if there is one.
  */
-export function lastCells(cur, solution, cell) {
+export function lastCells(cur, solution, cell = 0) {
   const g = cur.slice();
   const found = [];
-  for (let queue = [cell]; queue.length;) {
+  for (const queue = [cell, ...g.keys()]; queue.length;) {
     for (const unit of unitsOf(queue.shift())) {
       const open = unit.filter((i) => g[i] !== solution[i]);
       if (open.length !== 1 || g[open[0]]) continue; // a wrong number stops it
       g[open[0]] = solution[open[0]];
       found.push(open[0]);
-      queue.push(open[0]);
+      queue.unshift(open[0]);
     }
   }
   return found;

@@ -246,7 +246,8 @@ function startDifficulty(d) {
 function load(s) {
   Object.assign(G, s, { sel: -1, noting: false, solved: false, undo: [], auto: [] });
   $('status').textContent = '';
-  refresh();
+  autoFill(); // the clues, or a game saved before, may already leave one cell in a row
+  afterMove();
 }
 
 function newPuzzle(d) {
@@ -258,7 +259,6 @@ function newPuzzle(d) {
   makePuzzle(id, d, level, ({ puzzle, solution }) => {
     if (id !== G.job) return;
     load({ puzzle, solution, cur: puzzle.slice(), notes: new Array(81).fill(0) });
-    saveGame();
   });
 }
 
@@ -414,8 +414,10 @@ function erase() {
   const s = G.sel;
   if (!playing() || s < 0 || G.puzzle[s] || (!G.cur[s] && !G.notes[s])) return;
   pushUndo(s);
+  const mistake = G.cur[s] && G.cur[s] !== G.solution[s];
   G.cur[s] = 0;
   G.notes[s] = 0;
+  if (mistake) autoFill(s); // a right number that the player takes out stays out
   afterMove();
 }
 

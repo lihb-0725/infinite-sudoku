@@ -41,14 +41,15 @@ test('last cell of a row, column or box fills in, unless something is wrong', ()
   const { solution } = generateLevel(0, 1);
   const without = (...open) => solution.map((v, i) => (open.includes(i) ? 0 : v));
   const after0 = (cur) => lastCells(cur, solution, 0); // the player has just filled in the top left cell
-  assert.deepEqual(after0(without(8)), [8]); // row
-  assert.deepEqual(after0(without(72, 1, 2)), [72]); // column
-  assert.deepEqual(after0(without(20, 5, 6, 27, 36)), [20]); // box
-  assert.deepEqual(after0(without(7, 8, 80)), []); // two left in the row, and one that the move did not touch
+  assert.deepEqual(after0(without(8)), [8]);
+  assert.deepEqual(after0(without(72, 73)), [72, 73]); // one left in the column, two in the row
   assert.deepEqual(after0(without(8, 17, 16)), [8, 17, 16]); // each one completes the next
-  const wrong = without(8, 27, 20);
-  wrong[3] = (solution[3] % 9) + 1;
-  assert.deepEqual(after0(wrong), [27, 20]); // the row has a mistake, so its last cell stays empty
+  assert.deepEqual(after0(without(7, 8, 16, 17)), []); // two or more left everywhere
+  const wrong = without(8, 16, 17);
+  wrong[7] = (solution[7] % 9) + 1;
+  assert.deepEqual(after0(wrong), []); // the only way in is past a mistake, so those cells stay empty
+  const open = [...Array(9).keys()].map((r) => r * 9 + r); // one gap in each row, before any move
+  assert.deepEqual(lastCells(without(...open), solution).sort((a, b) => a - b), open);
   assert.deepEqual(lastCells(solution.slice(), solution, 0), []);
 });
 
