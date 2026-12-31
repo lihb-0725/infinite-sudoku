@@ -20,13 +20,13 @@ export function cleanProgress(p) {
 
 /**
  * Checks one finished puzzle: a correct full grid that matches the clues, with no more clues than the
- * level allows, in a humanly possible time. This stops made-up numbers, not a script that really solves.
+ * level allows, in a humanly possible time (auto-fill does part of the typing). This stops made-up numbers, not a script that really solves.
  */
 export function cleanSolve(s) {
   if (!s || ![0, 1, 2].includes(s.diff) || !Number.isInteger(s.level) || s.level < 1 || !Number.isInteger(s.elapsed) || s.elapsed > 1e7
     || !/^[0-9]{81}$/.test(s.puzzle) || !/^[1-9]{81}$/.test(s.solution)) return null;
   const given = [...s.puzzle].filter((c) => c !== '0').length;
-  if (given < 17 || given > clues(s.diff, s.level) + 4 || s.elapsed < (81 - given) / 2) return null;
+  if (given < 17 || given > clues(s.diff, s.level) + 4 || s.elapsed < (81 - given) / 4) return null;
   const units = new Set();
   for (let i = 0; i < 81; i++) {
     const v = s.solution[i], r = Math.floor(i / 9), c = i % 9;

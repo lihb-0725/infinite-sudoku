@@ -43,6 +43,31 @@ export function generate(targetClues, symmetric, attempts) {
   return { puzzle: best, solution };
 }
 
+/**
+ * Cells to fill in for the player after a correct move at `cell`: when a row, column or box through it has
+ * one empty cell left and the rest is right, that cell, then whatever that completes in turn.
+ */
+export function lastCells(cur, solution, cell) {
+  const g = cur.slice();
+  const found = [];
+  for (let queue = [cell]; queue.length;) {
+    for (const unit of unitsOf(queue.shift())) {
+      const open = unit.filter((i) => g[i] !== solution[i]);
+      if (open.length !== 1 || g[open[0]]) continue; // a wrong number stops it
+      g[open[0]] = solution[open[0]];
+      found.push(open[0]);
+      queue.push(open[0]);
+    }
+  }
+  return found;
+}
+
+function unitsOf(cell) {
+  const r = Math.floor(cell / 9), c = cell % 9, first = (r - (r % 3)) * 9 + c - (c % 3);
+  const nine = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  return [nine.map((k) => r * 9 + k), nine.map((k) => k * 9 + c), nine.map((k) => first + Math.floor(k / 3) * 9 + (k % 3))];
+}
+
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

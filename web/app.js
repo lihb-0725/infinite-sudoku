@@ -1,5 +1,5 @@
 import { CODES, LANG_NAMES, STRINGS } from './i18n.js';
-import { clues, generateLevel } from './sudoku.js';
+import { clues, generateLevel, lastCells } from './sudoku.js';
 import { fresh, merge, pick } from './progress.js';
 
 const REPO_URL = 'https://github.com/lihb-0725/infinite-sudoku';
@@ -8,9 +8,9 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- Storage (falls back to memory when the browser blocks it) ----------
 const KEY = 'infinite-sudoku';
-// nick: logged-in account. owner: account the local progress belongs to (kept when a login expires).
+// lang, autoFill: settings of this device. nick: logged-in account. owner: account the local progress belongs to (kept when a login expires).
 // rev: cloud version last seen. dirty: has unsaved progress. solves: results waiting for the leaderboard.
-let data = { ...fresh(), lang: null, nick: null, owner: null, rev: 0, dirty: false, solves: [] };
+let data = { ...fresh(), lang: null, autoFill: true, nick: null, owner: null, rev: 0, dirty: false, solves: [] };
 // The Android app opens these same files and provides window.AndroidApp.
 const app = window.AndroidApp;
 try {
@@ -204,6 +204,9 @@ function renderMenu() {
       el('small', { textContent: t('desc' + d) }),
       el('small', { textContent: f('cardStats', data.cleared[d], data.best[d] ? fmt(data.best[d]) : '--:--', clues(d, data.level[d])) })),
     el('span', { className: 'go', textContent: '›', attrs: { 'aria-hidden': 'true' } })))));
+  nodes.push(el('label', { className: 'setting' },
+    el('span', {}, el('b', { textContent: t('autoFill') }), el('small', { textContent: t('autoFillSub') })),
+    el('input', { type: 'checkbox', checked: data.autoFill, onchange: (e) => { data.autoFill = e.target.checked; store(); }, attrs: { role: 'switch' } })));
   nodes.push(el('section', { className: 'like' },
     el('div', {}, el('b', { textContent: t('likeAsk') }), el('small', { textContent: t(data.liked ? 'likedSub' : 'likeSub') })),
     el('button', {
@@ -218,7 +221,9 @@ function renderMenu() {
 const G = {
   active: false, job: 0, diff: 0, level: 1, puzzle: null, solution: null, cur: null, notes: null,
   sel: -1, noting: false, solved: false, elapsed: 0, mistakes: 0, hints: 0, undo: [],
+  auto: [], // cells the last move filled in by itself, in order
 };
+const AUTO_STEP = 180; // ms between them; the highlight itself is in style.css
 const playing = () => G.active && G.puzzle && !G.solved;
 
 function saveGame() {
@@ -239,14 +244,14 @@ function startDifficulty(d) {
 }
 
 function load(s) {
-  Object.assign(G, s, { sel: -1, noting: false, solved: false, undo: [] });
+  Object.assign(G, s, { sel: -1, noting: false, solved: false, undo: [], auto: [] });
   $('status').textContent = '';
   refresh();
 }
 
 function newPuzzle(d) {
   const level = data.level[d];
-  Object.assign(G, { diff: d, level, puzzle: null, sel: -1, noting: false, solved: false, undo: [], elapsed: 0, mistakes: 0, hints: 0 });
+  Object.assign(G, { diff: d, level, puzzle: null, sel: -1, noting: false, solved: false, undo: [], auto: [], elapsed: 0, mistakes: 0, hints: 0 });
   $('status').textContent = t('generating');
   refresh();
   const id = ++G.job;
@@ -320,6 +325,8 @@ function refresh() {
     if (sv && v === sv) cls.push('same');
     if (wrong) cls.push('wrong');
     if (i === sel) cls.push('sel');
+    const step = G.auto.indexOf(i);
+    if (step >= 0) { cls.push('auto'); c.style.setProperty('--wait', `${(step + 1) * AUTO_STEP}ms`); }
     c.className = cls.join(' ');
     c.tabIndex = i === (sel < 0 ? 0 : sel) ? 0 : -1;
     c.setAttribute('aria-label', `${r + 1}-${col + 1}: ${v || ''}`);
@@ -346,7 +353,8 @@ function select(i) {
 }
 
 function pushUndo(cell) {
-  G.undo.push([cell, G.cur[cell], G.notes.slice()]);
+  G.auto = [];
+  G.undo.push([cell, G.cur.slice(), G.notes.slice()]);
   if (G.undo.length > 300) G.undo.shift();
 }
 
@@ -356,6 +364,17 @@ function clearPeerNotes(cell, v) {
     G.notes[r * 9 + k] &= keep;
     G.notes[k * 9 + c] &= keep;
     G.notes[(br + Math.floor(k / 3)) * 9 + bc + (k % 3)] &= keep;
+  }
+}
+
+/** Fills in the last empty cell of a row, column or box. Part of the player's move, so one undo takes it all back. */
+function autoFill(cell) {
+  if (!data.autoFill) return;
+  G.auto = lastCells(G.cur, G.solution, cell);
+  for (const i of G.auto) {
+    G.cur[i] = G.solution[i];
+    G.notes[i] = 0;
+    clearPeerNotes(i, G.cur[i]);
   }
 }
 
@@ -376,15 +395,16 @@ function enter(n) {
     pushUndo(s);
     G.cur[s] = n;
     G.notes[s] = 0;
-    if (n !== G.solution[s]) G.mistakes++; else clearPeerNotes(s, n);
+    if (n !== G.solution[s]) G.mistakes++; else { clearPeerNotes(s, n); autoFill(s); }
   }
   afterMove();
 }
 
 function undo() {
   if (!playing() || !G.undo.length) return;
-  const [cell, value, notes] = G.undo.pop();
-  G.cur[cell] = value;
+  const [cell, cur, notes] = G.undo.pop();
+  G.auto = [];
+  G.cur = cur;
   G.notes = notes;
   G.sel = cell;
   afterMove();
@@ -416,6 +436,7 @@ function hint() {
   G.cur[i] = G.solution[i];
   G.notes[i] = 0;
   clearPeerNotes(i, G.cur[i]);
+  autoFill(i);
   G.hints++;
   G.sel = i;
   afterMove();
@@ -439,12 +460,15 @@ function win() {
   }
   changed();
   sync();
-  ask({
+  const show = () => ask({
     title: f('winTitle', level),
     message: f('winMsg', '★'.repeat(stars) + '☆'.repeat(3 - stars), fmt(elapsed), mistakes, hints, d + 1),
     actions: [[t('back'), leaveGame], [t('next'), () => newPuzzle(d)]],
     dismissable: false,
   });
+  if (!G.auto.length) { show(); return; }
+  const { job, puzzle } = G; // let the player see the last cells fill in first
+  setTimeout(() => { if (G.active && G.solved && G.job === job && G.puzzle === puzzle) show(); }, G.auto.length * AUTO_STEP + 700);
 }
 
 // ---------- Dialogs ----------

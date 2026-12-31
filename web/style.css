@@ -38,6 +38,14 @@ h1, h2, p { margin: 0; }
 .card small { display: block; color: var(--muted); font-size: 13px; }
 .card small + small { font-size: 12px; }
 .card .go { color: var(--c); font-size: 28px; font-weight: 700; line-height: 1; }
+.setting { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 1px 4px #1e293b1f; cursor: pointer; }
+.setting span { flex: 1; min-width: 0; }
+.setting small { display: block; color: var(--muted); font-size: 13px; }
+.setting input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #94a3b8; cursor: pointer; transition: background .15s; }
+.setting input::before { content: ""; display: block; width: 26px; height: 26px; margin: 3px; border-radius: 50%; background: #fff; transition: margin .15s; }
+.setting input:checked { background: var(--primary); }
+.setting input:checked::before { margin-inline-start: 23px; }
+.setting input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .like { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: #fff1f2; }
 .like div { flex: 1; min-width: 0; }
 .like small { display: block; color: var(--muted); font-size: 13px; }
@@ -84,6 +92,8 @@ h1, h2, p { margin: 0; }
 .cell.same { background: #c9d8f6; }
 .cell.wrong { background: #fde2e2; color: #dc2626; }
 .cell.sel { background: #a9c4f2; }
+.cell.auto { animation: auto-fill 1s var(--wait) backwards; }
+@keyframes auto-fill { from { color: transparent; } 1%, 50% { background: #fde68a; } }
 .notes { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 100%; height: 100%; font-size: 9px; font-size: 3cqw; color: var(--muted); }
 .notes span { display: grid; place-items: center; }
 .notes .hl { color: var(--primary); font-weight: 700; }

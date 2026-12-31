@@ -6,6 +6,7 @@ A lightweight Sudoku game for the browser and Android (5.0+, ~200 KB). Plays off
 - Every puzzle is generated on-device and has a **unique solution**. Boards are random: every player, and every replay, gets a different puzzle; difficulty still rises with the level.
 - **Rank system** — Easy +1, Medium +2, Hard +3 points; ranks go from Rookie to Legend, then Legend Lv.1, Lv.2… forever.
 - ★ ratings, best times, notes (pencil marks), undo, erase, hints, mistake highlighting, auto-save.
+- **Auto-fill** — when a row, column or box has one empty cell left and the rest is right, it fills in by itself. Can be turned off in the menu. These solves still rank.
 - **29 languages** (switch with 🌐 in the menu; defaults to your phone's language): 简体中文, 繁體中文, English, Español, Français, Deutsch, Italiano, Português, Polski, Русский, Українська, Türkçe, 日本語, 한국어, Tiếng Việt, Bahasa Indonesia, Nederlands, Svenska, Dansk, Norsk, Suomi, Čeština, Magyar, Română, Ελληνικά, العربية, हिन्दी, ไทย, Bahasa Melayu.
   Translations live in `tools/translations.py`; run `python3 tools/gen_i18n.py` after editing.
 - Like button ❤

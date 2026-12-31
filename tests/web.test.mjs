@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { clues, count, generateLevel } from '../web/sudoku.js';
+import { clues, count, generateLevel, lastCells } from '../web/sudoku.js';
 import { CODES, LANG_NAMES, STRINGS } from '../web/i18n.js';
 
 const web = new URL('../web/', import.meta.url);
@@ -35,6 +35,21 @@ for (const d of [0, 1, 2]) {
 
 test('boards are random', () => {
   assert.notDeepEqual(generateLevel(0, 1).solution, generateLevel(0, 1).solution);
+});
+
+test('last cell of a row, column or box fills in, unless something is wrong', () => {
+  const { solution } = generateLevel(0, 1);
+  const without = (...open) => solution.map((v, i) => (open.includes(i) ? 0 : v));
+  const after0 = (cur) => lastCells(cur, solution, 0); // the player has just filled in the top left cell
+  assert.deepEqual(after0(without(8)), [8]); // row
+  assert.deepEqual(after0(without(72, 1, 2)), [72]); // column
+  assert.deepEqual(after0(without(20, 5, 6, 27, 36)), [20]); // box
+  assert.deepEqual(after0(without(7, 8, 80)), []); // two left in the row, and one that the move did not touch
+  assert.deepEqual(after0(without(8, 17, 16)), [8, 17, 16]); // each one completes the next
+  const wrong = without(8, 27, 20);
+  wrong[3] = (solution[3] % 9) + 1;
+  assert.deepEqual(after0(wrong), [27, 20]); // the row has a mistake, so its last cell stays empty
+  assert.deepEqual(lastCells(solution.slice(), solution, 0), []);
 });
 
 test('every language has every string', () => {
