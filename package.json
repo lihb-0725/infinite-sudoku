@@ -1,0 +1,14 @@
+{
+  "name": "infinite-sudoku",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "i18n": "python3 tools/gen_i18n.py",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "test": "node --test 'tests/*.test.mjs'"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

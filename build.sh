@@ -5,8 +5,10 @@ set -e
 cd "$(dirname "$0")"
 AJ=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KS=${KEYSTORE:-sudoku.keystore}; KSPASS=${KEYSTORE_PASS:-sudoku123}
-rm -rf gen obj build && mkdir -p gen obj build
-aapt package -f -m -J gen -M AndroidManifest.xml -S res -I "$AJ" -F build/app.unsigned.apk
+rm -rf gen obj build && mkdir -p gen obj build/assets/web
+# The web version is the app's screen. sw.js is only for browsers.
+cp -r web/. build/assets/web/ && rm build/assets/web/{sw.js,_headers}
+aapt package -f -m -J gen -M AndroidManifest.xml -S res -A build/assets -I "$AJ" -F build/app.unsigned.apk
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$AJ" -d obj \
   gen/com/infinite/sudoku/R.java src/com/infinite/sudoku/*.java
 dalvik-exchange --dex --output=build/classes.dex obj

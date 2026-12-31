@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "infinite-sudoku",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "web", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "infinite-sudoku", "database_id": "55cf3e22-4243-4be8-bca0-c20fce3b2611", "migrations_dir": "server/migrations" }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true }
+}
